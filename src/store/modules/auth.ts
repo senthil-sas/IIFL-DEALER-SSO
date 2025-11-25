@@ -1,18 +1,7 @@
 import router from "../../router";
 import { loginService } from "../../services/loginServices";
-import errorModule from "../../services/errorMessage";
 import { timer } from "../../composables/commonFunctions";
 import clientForge from "../../services/nodeForge";
-const { isError, errorCodes } = errorModule;
-function getErrorMessage(code: any) {
-  let error = "";
-  errorCodes.map((el) => {
-    if (el.code == code) {
-      error = el.message;
-    }
-  });
-  return error;
-}
 
 const getDefaultState = () => {
   return {
@@ -55,25 +44,7 @@ const getDefaultState = () => {
 };
 const state = getDefaultState();
 const actions = {
-  // async getOsType({ commit }: any) {
-  //   const os = navigator.userAgent;
-
-  //   let type = "Unknown OS";
-  //   if (os.includes("Win")) type = "WINDOWS";
-  //   if (os.includes("Mac")) type = "MACOS";
-  //   if (os.includes("X11") || os.includes("Linux")) type = "LINUX";
-  //   if (os.includes("Android")) type = "ANDROID";
-  //   if (os.includes("iPhone") || os.includes("iPad")) type = "IOS";
-
-  //   commit("setOsType", type);
-  // },
-  // async getIpAddress({ commit }: any) {
-  //   const response = await fetch("https://api.ipify.org?format=json");
-  //   const data = await response.json();
-  //   commit("setIpAddress", data);
-  // },
   async verifyClient({ state, commit, dispatch }: any, payload: any) {
-    // commit("setAuthLoader", true);
     commit("setClientCode", payload.userId);
     let json = {
       userId: payload.userId,
@@ -101,7 +72,6 @@ const actions = {
         }
       )
       .finally(() => {
-        // commit("setAuthLoader", false);
       });
   },
   async validatePassword({ state, dispatch, commit }: any, payload: any) {
@@ -127,9 +97,11 @@ const actions = {
         async (res: any) => {
           if (res.data) {
             let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
-            res.data = JSON.parse(decryptData); 
+            res.data = JSON.parse(decryptData);
           }
-          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && !isError(res.data.result.status)) {
+          console.log(res.data, 'res.data');
+          
+          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && !res.data.result.status.startsWith("EC")) {
             if (res.data.result.ClientName) {
               commit("setClientName", res.data.result.ClientName);
             }
@@ -141,7 +113,7 @@ const actions = {
               stage = "totp";
             } else {
               commit("setClientMobile", res.data.result.mobileNumber ? res.data.result.mobileNumber : "");
-              commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "" );
+              commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "");
               stage = "otp";
               let json = {
                 userId: state.clientCode,
@@ -152,13 +124,12 @@ const actions = {
               };
               commit("setOtpData", json);
             }
-          } else {
+          } else if(res.data.result?.status && res.data.result.status.startsWith("EC")) {
             if (res.data.result.status == "EC004") {
               stage = "accBlock";
             }
             res.data.result.status == "EC052" ? commit("setLoginStage", "timerPage", { root: true }) : "";
-            commit("setErrorOn", "password");
-            commit("setErrorMessage", getErrorMessage(res.data.result.status));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -186,13 +157,13 @@ const actions = {
             let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
             res.data = JSON.parse(decryptData);
           }
-          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result.status == "Success" && !isError(res.data.result.status)) {
+          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result.status == "Success" && !res.data.result.status.startsWith("EC")) {
             commit("setLoginStage", "otp", { root: true });
             commit("setClientMobile", res.data.result.mobileNumber ? res.data.result.mobileNumber : "");
-            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "" );
-          } else {
+            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "");
+          } else if(res.data.result.status && res.data.result.status.startsWith("EC")) {
             res.data.result.status == "EC052" ? commit("setLoginStage", "timerPage", { root: true }) : "";
-            commit("setErrorMessage", getErrorMessage(res.data.result.status));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -239,7 +210,7 @@ const actions = {
 
             await dispatch("naviGateSSOValidate", res.data);
           } else {
-            await commit("setErrorMessage", getErrorMessage(res.data.result.status));
+            await commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -273,9 +244,9 @@ const actions = {
           if (res.status == 200 && res.data.result.status == "Success" && res.data.message == "Success") {
             commit("setLoginStage", "totpGenerate", { root: true });
             commit("setClientMobile", res.data.result.mobileNumber ? res.data.result.mobileNumber : "");
-            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "" );
+            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "");
           } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result?.status));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -312,7 +283,7 @@ const actions = {
             commit("setSecretKey", res.data.result?.secKey);
             commit("setLoginStage", "registerTotp", { root: true });
           } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result?.status));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -354,7 +325,7 @@ const actions = {
             );
             commit("setLoginStage", "success_msg", { root: true });
           } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result.status ? res.data.result.status : ""));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -370,9 +341,7 @@ const actions = {
     let json: any = {
       userId: state.clientCode,
       totp: payload,
-      //   macAddress: state.ipAddress?.ip,
       deviceId: state.deviceId,
-      //   deviceName: state.osType,
       appName: state.appName,
       osName: state.osType,
     };
@@ -388,14 +357,14 @@ const actions = {
             let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
             res.data = JSON.parse(decryptData);
           }
-          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.success == "Success" && !isError(res.data.result.status)) {
+          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.success == "Success" && !res.data.result.status.startsWith("EC")) {
             commit("setAccessToken", res.data.result.accessToken ? res.data.result.accessToken : "");
 
             localStorage.removeItem("loginStage");
             commit("setIsLoginEnd", true);
             await dispatch("naviGateSSOValidate", res.data);
-          } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result.status ? res.data.result.status : ""));
+          } else if(res.data.result.status && res.data.result.status.startsWith("EC")) {
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -419,14 +388,14 @@ const actions = {
             let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
             res.data = JSON.parse(decryptData);
           }
-          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status == "Success" && !isError(res.data.result.status)) {
+          if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status == "Success" && !res.data.result.status.startsWith("EC")) {
             commit("setClientCode", payload.userId);
             commit("setClientMobile", res.data.result.mobileNumber ? res.data.result.mobileNumber : "");
-            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "" );
+            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "");
             commit("setLoginStage", "unblockAccountVerify", { root: true });
             commit("setAuthToken", res.data.result.token ? res.data.result.token : "");
-          } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result.status ? res.data.result.status : ""));
+          } else if(res.data.result.status && res.data.result.status.startsWith("EC")) {
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -462,7 +431,7 @@ const actions = {
             );
             commit("setLoginStage", "success_msg", { root: true });
           } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result.status ? res.data.result.status : ""));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -491,9 +460,9 @@ const actions = {
             commit("setLoginStage", "forgotPasswordVerify", { root: true });
             commit("setAuthToken", res.data.result.token ? res.data.result.token : "");
             commit("setClientMobile", res.data.result.mobileNumber ? res.data.result.mobileNumber : "");
-            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "" );
+            commit("setClientEmailId", res.data.result.emailId ? res.data.result.emailId : "");
           } else {
-            commit("setErrorMessage", getErrorMessage(res.data.result.status ? res.data.result.status : ""));
+            commit("setErrorMessage", res.data.result.message);
           }
         },
         (err: any) => {
@@ -628,13 +597,13 @@ const actions = {
 
   async callSsoAPI({ state }: any, payload: any) {
     let formatKey = `${import.meta.env.VITE_IIFL_SSO_URL}?Msg=${state.clientCode}|${state.accessToken}|${payload.key}|ONT1&APPSource=CODIFI`
-    let url = '' ;
-    if(payload.additionalParameter){
+    let url = '';
+    if (payload.additionalParameter) {
       url = `${formatKey}${payload.additionalParameter}`
-    }else{
+    } else {
       url = formatKey
     }
-    
+
     window.open(url);
   },
   async naviGateSSOValidate({ state, rootGetters, commit, dispatch }: any, payload: any) {
@@ -669,11 +638,12 @@ const actions = {
       }
       commit("setLoginStage", stage, { root: true });
     } else {
-      await dispatch("getValidToken", "login");
+      // await dispatch("getValidToken", "login");
+      commit("setLoginStage", "dealerSsoFinalStage", { root: true });
     }
   },
   async get_Sso_App_Details({ commit, dispatch, rootGetters }: any, payload: any) {
-    if(payload.from && payload.from == 'router'){
+    if (payload.from && payload.from == 'router') {
       commit('setFullpageLoader', true)
     }
     let json: any = {
@@ -716,7 +686,7 @@ const actions = {
                 { root: true }
               );
             }
-            if(payload.from == 'router') {
+            if (payload.from == 'router') {
               stage = "sso_auth_msg";
             }
           }
@@ -731,7 +701,7 @@ const actions = {
       )
       .finally(() => {
         commit("setLoginStage", stage, { root: true });
-         commit('setFullpageLoader', false)
+        commit('setFullpageLoader', false)
       });
   },
 
@@ -839,10 +809,10 @@ const actions = {
       window.open(redirectUrl, isSelf ? "_self" : "_blank");
     }
   },
-  
-  async callGetInitialCall({state,commit, dispatch }: any, payload:any) {
-   
-    if(!state.lastGetEncryptCall){
+
+  async callGetInitialCall({ state, commit, dispatch }: any, payload: any) {
+
+    if (!state.lastGetEncryptCall) {
       commit('setLastGetEncryptCall', payload)
       commit("setAuthLoader", true);
       const keyPair = await clientForge.generateKeyPair().then((resp) => {
@@ -871,49 +841,49 @@ const actions = {
           commit("setAuthLoader", false);
         });
     }
-      
+
 
   },
-  async getValidToken({state,commit, dispatch}:any, payload:any){
-    commit('setFullpageLoader', true)
-    commit("setAuthLoader", true)
-    commit("errorHandle/setFailureAction", payload,{root: true});
-    if (!state.encryptKey) {
-      await dispatch("callGetInitialCall", 'getValidToken');
-    }
-    let json = {
-      userId: state.clientCode,
-      token: state.accessToken
-    };
-    let encryPtData = await clientForge.clientSideEncryption(JSON.stringify(json), state.encryptKey.serverPublicKey, state.encryptKey.clientPublicKey);
-    loginService.validToken({ cEncData: encryPtData }).then(async(res: any) =>{
-      if (res.data) {
-        let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
-        res.data = JSON.parse(decryptData);
-      }
-      if(res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status && res.data.result.status == "Success"){
-        (payload == "router" || payload == "login") ? await router.push("/home") : ''
-        payload == "login" ? dispatch("profile/getProfile", payload,{ root: true }) : ''
-      }
-      if(res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status && res.data.result.status == "EC044"){
-        let activeQuery = router.currentRoute.value.query
-        let isPostLogin = activeQuery && Object.keys(activeQuery).length > 0 && activeQuery.clientCode && activeQuery.sessionId
-        if(isPostLogin){
-          router.replace({path:'/', query: {}})
-        }
-        dispatch("errorHandle/errorLog", {response: {status: 401}}, { root: true });
-      }
-      
-   },
-        (err: any) => {
-          dispatch("errorHandle/errorLog", err, { root: true });
-        }
-      )
-      .finally(() => {
-        commit('setFullpageLoader', false)
-        commit("setAuthLoader", false);
-      });
-  }
+
+  // async getValidToken({ state, commit, dispatch }: any, payload: any) {
+  //   commit('setFullpageLoader', true)
+  //   commit("setAuthLoader", true)
+  //   commit("errorHandle/setFailureAction", payload, { root: true });
+  //   if (!state.encryptKey) {
+  //     await dispatch("callGetInitialCall", 'getValidToken');
+  //   }
+  //   let json = {
+  //     userId: state.clientCode,
+  //     token: state.accessToken
+  //   };
+  //   let encryPtData = await clientForge.clientSideEncryption(JSON.stringify(json), state.encryptKey.serverPublicKey, state.encryptKey.clientPublicKey);
+  //   loginService.validToken({ cEncData: encryPtData }).then(async (res: any) => {
+  //     if (res.data) {
+  //       let decryptData = await clientForge.simulateClientDecryption(res.data.cRespEncData, state.encryptKey.clientPrivateKey);
+  //       res.data = JSON.parse(decryptData);
+  //     }
+  //     if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status && res.data.result.status == "Success") {
+  //       payload == "login" ? commit("setLoginStage", 'mobile', { root: true }) : ''
+  //     }
+  //     if (res.status == 200 && res.data.status == "Ok" && res.data.message == "Success" && res.data.result && res.data.result.status && res.data.result.status == "EC044") {
+  //       let activeQuery = router.currentRoute.value.query
+  //       let isPostLogin = activeQuery && Object.keys(activeQuery).length > 0 && activeQuery.clientCode && activeQuery.sessionId
+  //       if (isPostLogin) {
+  //         router.replace({ path: '/', query: {} })
+  //       }
+  //       dispatch("errorHandle/errorLog", { response: { status: 401 } }, { root: true });
+  //     }
+
+  //   },
+  //     (err: any) => {
+  //       dispatch("errorHandle/errorLog", err, { root: true });
+  //     }
+  //   )
+  //     .finally(() => {
+  //       commit('setFullpageLoader', false)
+  //       commit("setAuthLoader", false);
+  //     });
+  // }
 };
 const mutations = {
   setAuthLoader(state: any, payload: any) {
@@ -930,16 +900,14 @@ const mutations = {
   },
   setClientCode(state: any, payload: any) {
     state.clientCode = payload;
-    localStorage.setItem("clientCode", payload);
+    localStorage.setItem("dealerClientCode", payload);
   },
   setAuthToken(state: any, payload: any) {
     state.authToken = payload;
-    localStorage.setItem("authToken", JSON.stringify(payload));
   },
 
   setAccessToken(state: any, payload: any) {
     state.accessToken = payload;
-    localStorage.setItem("accessToken", JSON.stringify(payload));
   },
 
   setWrontPassword(state: any, payload: any) {
@@ -957,7 +925,7 @@ const mutations = {
   setClientMobile(state: any, payload: any) {
     state.clientMobile = payload;
   },
-  setClientEmailId(state:any, payload:any) {
+  setClientEmailId(state: any, payload: any) {
     state.clientEmailId = payload
   },
   setDeviceId(state: any, payload: any) {
@@ -983,14 +951,12 @@ const mutations = {
   },
   setResendCount(state: { resendCount: any }, payload: any) {
     state.resendCount = payload && payload == "reset" ? 1 : state.resendCount + 1;
-    localStorage.setItem("resendCount", state.resendCount);
   },
   setTimerValue(state: { timerValue: any }, payload: any) {
     state.timerValue = payload;
   },
   setIsLoginEnd(state: { isLoginEnd: any }, payload: any) {
     state.isLoginEnd = payload;
-    localStorage.setItem("isLoginEnd", payload);
   },
   setIsChangePasswordDialog(state: { isChangePasswordDialog: any }, payload: any) {
     state.isChangePasswordDialog = payload;
@@ -1007,10 +973,10 @@ const mutations = {
   RESET_STATE(state: any) {
     Object.assign(state, getDefaultState());
   },
-  setLastGetEncryptCall(state:any, payload:any){
+  setLastGetEncryptCall(state: any, payload: any) {
     state.lastGetEncryptCall = payload
   },
-  setFullpageLoader(state:any, payload:any){
+  setFullpageLoader(state: any, payload: any) {
     state.fullpageLoader = payload
   }
 };
@@ -1025,10 +991,10 @@ const getters = {
   getDeviceId: (state: { deviceId: string }) => state.deviceId,
   getIsLogoutLoader: (state: { isLogoutLoader: boolean }) => state.isLogoutLoader,
   getAccessToken: (state: { accessToken: string }) => state.accessToken,
-  getClientCode: (state: { clientCode:string }) => state.clientCode,
+  getClientCode: (state: { clientCode: string }) => state.clientCode,
   getClientEmailId: (state: { clientEmailId: string }) => state.clientEmailId,
   getVersionNo: (state: { versionNo: string }) => state.versionNo,
-  getAppName: (state:any) => state.appName,
+  getAppName: (state: any) => state.appName,
 };
 const auth = {
   namespaced: true,
@@ -1052,15 +1018,15 @@ function getRawQueryParams() {
     query = url.substring(url.indexOf('?', altHashIndex) + 1);
   } else if (url.includes('?')) {
     let checkQuery = url.split('?')
-    if(checkQuery.length > 0) {
-      checkQuery.forEach((el:any, idx:any) => {
-        if(idx != 0) {
+    if (checkQuery.length > 0) {
+      checkQuery.forEach((el: any, idx: any) => {
+        if (idx != 0) {
           query ? query += `?${el}` : query = `${el}`
         }
       })
     }
   }
-  const result:any = {};
+  const result: any = {};
   const parts = query.split('&');
 
   let i = 0;

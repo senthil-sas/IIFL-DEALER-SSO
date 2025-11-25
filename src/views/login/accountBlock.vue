@@ -1,14 +1,5 @@
 <template>
   <form name="accountblock" id="accountblock" class="border-[##CFC4F6]">
-      <!-- <div>
-        <p class="text-center text-[20px] font-semibold leading-8">Hello</p>
-        <p class="text-center text-[20px] font-semibold leading-8"></p>
-      </div>
-      <div>
-        <p class="text-[14px] text-center leading-[19px] py-2 font-semibold">
-          {{ clientCode }}
-        </p>
-      </div> -->
       <div>
         <img
           src="../../assets/userBlock.svg"
@@ -41,12 +32,9 @@
 </template>
 
 <script setup lang="ts">
-// import { ref, onMounted, nextTick, defineAsyncComponent } from 'vue';
-// import { computed } from "vue";
 import { useStore } from "vuex";
 
 const store = useStore();
-// const clientCode = computed(() => store.state.auth.clientCode);
 const accunBlock = () => {
   store.commit("setLoginStage", "ublockAccount");
 };

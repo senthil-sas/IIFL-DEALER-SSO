@@ -12,7 +12,7 @@ const isValidEmail = (email: string): boolean => {
 };
 
 const isValidClientID = (clientID: string): boolean => {
-    // Pattern for Client ID: Alphanumeric, 3-20 characters long
+    // Pattern: Alphanumeric, 3-20 characters long
     const pattern = /^[a-zA-Z0-9]{3,20}$/;
     return pattern.test(clientID);
 };

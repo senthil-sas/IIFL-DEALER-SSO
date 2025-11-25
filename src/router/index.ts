@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
+import store from "../store/index.ts";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -15,3 +16,9 @@ const router = createRouter({
 });
 
 export default router;
+
+router.beforeEach(async (_to: any, _from: any, next:any) => {
+  let dealerClientCode = localStorage.getItem("dealerClientCode") && localStorage.getItem("dealerClientCode") != "undefined" && localStorage.getItem("dealerClientCode") != "null" ? localStorage.getItem("dealerClientCode") : null;
+  dealerClientCode ? store.commit("auth/setClientCode", dealerClientCode) : "";
+  next();
+});

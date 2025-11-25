@@ -2,10 +2,6 @@
   <form @submit.prevent="validateDetails()" novalidate name="forgotpassword" id="forgotpassword">
     <div class="flex flex-col justify-center items-center">
       <h1 class="text-[#4F4867] text-2xl font-semibold">Verification</h1>
-      <!-- <p class="text-[#4F4867] text-sm font-semibold text-center pt-2">
-        Please enter the OTP sent to your registered <br />
-        Mobile Number {{ clientMobile }}
-      </p> -->
       <div class="text-center max-w-[340px] text-[#4F4867] text-sm pt-2">
       <span>
         <span class="font-semibold">Enter OTP sent to Email ID </span>
@@ -121,23 +117,6 @@ const resendOtp = (remaining: number) => {
 };
 const clientMobile = computed(() => store.state.auth.clientMobile);
 const clientMailId = computed(() => store.getters["auth/getClientEmailId"])
-
-// function timer(remaining: number) {
-//   var time;
-//   var s: any = remaining % 60;
-//   time = "Resend OTP in " + s + " sec";
-//   remaining -= 1;
-
-//   if (remaining >= 0) {
-//     clearAction.value = setTimeout(() => {
-//       timer(remaining);
-//     }, 1000);
-//   } else {
-//     time = "Resend OTP";
-//     clearTimeout(clearAction.value);
-//   }
-//   timerVal.value = time;
-// }
 
 function timer(remaining: number) {
   timerVal.value = remaining + " sec";

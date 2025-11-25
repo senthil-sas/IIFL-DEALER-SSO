@@ -5,7 +5,7 @@
     </div>
     <div class="pt-10 flex flex-col items-center justify-center">
       <div class="">
-        <label for="user" class="login_label flex">Email / Mobile / Client ID / PAN</label>
+        <label for="user" class="login_label flex">Email / Mobile / Dealer ID / PAN</label>
         <input type="text" ref="user" name="user" id="user" @input="handleInput" v-model="userId" maxlength="50"
           class="inputBox mt-[10px]" max="50" autocomplete="off" :class="errorMessage != '' && errorOn == 'userId'
               ? 'error_input_border'
@@ -32,13 +32,6 @@
           </button>
         </div>
         <div class="pt-1 pl-1 login_error_height flex justify-end">
-          <!-- <div class="">
-            <errorMsg
-              class="flex flex-wrap"
-              v-if="errorMessage && errorOn == 'password'"
-              :message="errorMessage"
-            />
-          </div> -->
 
           <a href="javascript:void(0)" class="text-end cursor-pointer text-[11px] hyperLink font-semibold select-none" @click="forgotPass">Change / Forgot Password?</a>
         </div>
@@ -58,7 +51,6 @@
         </button>
       </div>
     </div>
-    <createAcc />
   </form>
 </template>
 

@@ -8,7 +8,6 @@
 import { useStore } from "vuex";
 import { buildtime } from "../package.json";
 import { onMounted, onUnmounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
 
 onMounted(() => {
   (window as any).addEventListener('resize', handleResize)
@@ -20,18 +19,11 @@ onUnmounted(() => {
 })
 
 const store = useStore()
-const route = useRoute()
-const router = useRouter()
 
 const handleResize = () => {
   const width = window.innerWidth
   const height = window.innerHeight
   store.commit('setWindowSize', { height, width })
-  // if route in watchlist
-  if (width > 900 && route.path == '/watchlist') {
-    router.push('/dashboard')
-  }
-  store.commit("common/setIsMobileMenu", false)
 }
 
 </script>

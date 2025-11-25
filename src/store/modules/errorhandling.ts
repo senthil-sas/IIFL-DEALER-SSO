@@ -2,15 +2,17 @@ import router from "../../router";
 import notification from "../../notification";
 import { getDeviceId } from "../../composables/commonFunctions";
 import store from "../index"
-declare const TLSummary: any;
+
 const state = {
   failureAcion: ''
 };
+
 const mutations = {
   setFailureAction(state: { failureAcion: any }, payload: any) {
     state.failureAcion = payload;
   },
 };
+
 const actions = {
   toaster({ state }: any, payload: any) {
     notification.open(
@@ -74,24 +76,9 @@ const actions = {
     }
   },
 
-  async resetLocal({ dispatch, commit }: any) {
-    dispatch("ws/disconnectMQTT", "", { root:true })
+  async resetLocal({ commit }: any) {
     commit("auth/RESET_STATE", "", { root: true });
-    commit("watch/RESET_STATE", '', { root: true })
-    commit("alert/RESET_STATE", '', { root: true })
-    commit("basket/RESET_STATE", '', { root: true })
-    commit("common/RESET_STATE", '', { root: true })
-    commit("funds/RESET_STATE", '', { root: true })
-    commit("holding/RESET_STATE", '', { root: true })
-    commit("idea/RESET_STATE", '', { root: true })
-    commit("orders/RESET_STATE", '', { root: true })
-    commit("ow/RESET_STATE", '', { root: true })
-    commit("position/RESET_STATE", '', { root: true })
     commit("profile/RESET_STATE", '', { root: true })
-    commit("scanner/RESET_STATE", '', { root: true })
-    commit("settings/RESET_STATE", '', { root: true })
-    commit("sip/RESET_STATE", '', { root: true })
-    commit("oc/RESET_STATE", '', { root: true })
     getDeviceId()
 	const POPUP_KEY = store.state.fraudAlertLocalKey
     const fraudAlertLastSeen = localStorage.getItem(POPUP_KEY)
@@ -106,14 +93,9 @@ const actions = {
         }
         uid ? commit("auth/setClientCode", uid, { root: true }) : ''
     router.currentRoute.value.path != "/" ? router.push("/") : commit('setLoginStage', 'mobile', { root:true });
-    
-    if((window as any)?.plugSDK?.isPlugInitialized) {
-      (window as any).plugSDK?.shutdown();
-    }
-    (window as any).HaptikSDK?.destroy();
-    TLSummary?.closeTLModal();
   },
 };
+
 const getters = {
   getPreviousAction:(state:any)=> state.failureAcion,
 };
@@ -125,4 +107,5 @@ const errorHandle = {
   actions: actions,
   getters: getters,
 };
+
 export default errorHandle;

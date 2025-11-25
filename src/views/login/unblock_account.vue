@@ -12,7 +12,7 @@
     </div>
     <div class="pt-6 flex flex-col items-center justify-center">
       <div class="">
-        <label for="user" class="login_label flex">Client ID</label>
+        <label for="user" class="login_label flex">Dealer ID</label>
         <input type="text" ref="user" name="user" id="user" @input="handleUserInput" v-model="userId" maxlength="10"
           class="inputBox login_input_border mt-[10px]" max="50" autocomplete="off" v-alphaNumeric-only/>
         <div class="pt-1 pl-1 login_error_height">
@@ -27,48 +27,6 @@
           <errorMsg v-if="errorMessage" :message="errorMessage" />
         </div>
       </div>
-      <!-- <div class="mt-2">
-        <label for="dob_forgot" class="login_label flex"
-          >Enter Date Of Birth</label
-        >
-        <VDatePicker
-          :max-date="maxDate"
-          v-model="dob"
-          mode="date"
-          :popover="popover"
-          :masks="{
-            input: 'DD/MM/YYYY',
-            modelValue: 'DD/MM/YYYY',
-          }"
-        >
-          <template v-slot="{ togglePopover, inputValue, inputEvents }">
-            <div
-              class="flex items-center justify-between inputBox login_input_border bg-white mt-[10px] cursor-pointer"
-              @click="togglePopover()"
-            >
-              <input
-                :value="inputValue"
-                placeholder="DD/MM/YYYY"
-                v-on="inputEvents"
-                id="dob_forgot"
-                @keypress="keypressDatePicker($event)"
-                maxlength="10"
-                class="w-full outline-none cursor-pointer date-input"
-                autocomplete="off"
-              />
-              <button
-                type="button"
-                class="flex justify-center items-center bg-accent-100 hover:bg-accent-200 text-accent-700"
-              >
-                <icons :name="'datePicker'" />
-              </button>
-            </div>
-          </template>
-</VDatePicker>
-<div class="pt-1 pl-1 login_error_height">
-  <errorMsg v-if="errorMessage" :message="errorMessage" />
-</div>
-</div> -->
       <div class="pt-4 flex items-end">
         <button :disabled="!userId || !panNumber || loader" :class="!userId || !panNumber || loader
             ? 'cursor-not-allowed'
@@ -91,8 +49,6 @@ import { useLogin } from "../../composables/useLogin";
 const { resetError } = useLogin();
 const user = ref<HTMLInputElement | null>(null);
 const userId = ref("");
-// const clientErrorMessage = ref("Please enter correct Mobile No./Client ID");
-// const panErrorMessage = ref("Invalid PAN Number");
 const panNumber = ref("");
 
 const errorMsg = defineAsyncComponent(() => import("./errorMsg.vue"));
@@ -103,7 +59,6 @@ const validateDetails = async () => {
     let json = {
       userId: userId.value,
       pan: panNumber.value,
-      // dob: formatDate(dob.value),
       osName: osType.value,
       deviceId: store.state.auth.deviceId,
       appName: store.state.auth.appName,
@@ -141,17 +96,6 @@ onMounted(() => {
   });
   resetError();
 });
-// const date = new Date();
-// const maxDate = ref(date.toISOString().slice(0, 10));
-// const popover = ref({
-//   visibility: "click",
-//   placement: "right",
-// });
-// const dob = ref("");
-// const vtdDateValidation = () => {
-//   resetError();
-// };
-
 const backToLogin = () => {
   store.commit("auth/setErrorMessage", "");
   store.commit("setLoginStage", "mobile");

@@ -57,7 +57,6 @@
           }" type="button"
             class="inline-block text-white font-medium text-xs leading-tight uppercase rounded focus:outline-none focus:ring-0 transition duration-150 ease-in-out has-tooltip">
             <icons :name="'totpInfo'"></icons>
-            <!--  -->
           </button>
         </div>
       </div>
@@ -84,23 +83,6 @@ const resendOtp = (resendTime: number) => {
   store.dispatch("auth/sendOtp", store.state.auth.otpData);
   timer(resendTime);
 };
-// function timer(remaining: number) {
-  
-//   var time;
-//   var s: any = remaining % 60;
-//   time = "Resend OTP in " + s + " sec";
-//   remaining -= 1;
-
-//   if (remaining >= 0) {
-//     clearAction.value = setTimeout(() => {
-//       timer(remaining);
-//     }, 1000);
-//   } else {
-//     time = "Resend OTP";
-//     clearTimeout(clearAction.value);
-//   }
-//   timerVal.value = time;
-// }
 
 function timer(remaining: number) {
   timerVal.value = remaining + " sec";
@@ -128,7 +110,6 @@ const validateOtp = async () => {
 }
 const registerTOTP = () => {
   store.dispatch("auth/generateTotp");
-  // store.commit("setLoginStage", "totpGenerate");
 };
 const loader = computed(() => store.state.auth.loader);
 watch(otp, (newVal) => {
@@ -145,16 +126,11 @@ onMounted(() => {
 <style>
 .tippy-box[data-theme~="custom-tooltip"] {
   background-color: #e6e6e6;
-  /* Change background color */
   border-radius: 8px;
-  /* Increase border radius */
   width: 240px;
   font-size: 11px;
   color: black;
-  /* Text color */
   padding: 5px;
-  /* Padding inside the tooltip */
-  /* Font size */
 }
 
 .tippy-box[data-theme~="custom-tooltip"] .tippy-arrow {
@@ -167,6 +143,5 @@ onMounted(() => {
 
 .tippy-box[data-theme~="custom-tooltip"] .tippy-content {
   pointer-events: auto;
-  /* Make the content inside the tooltip interactive */
 }
 </style>

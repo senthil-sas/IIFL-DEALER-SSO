@@ -47,48 +47,7 @@
           <errorMsg v-if="errorMessage" :message="errorMessage" />
         </div>
       </div>
-      <!-- <div class="mt-2">
-        <label for="dob_forgot" class="login_label flex"
-          >Enter Date Of Birth</label
-        >
-        <VDatePicker
-          :max-date="maxDate"
-          v-model="dob"
-          mode="date"
-          :popover="popover"
-          :masks="{
-            input: 'DD/MM/YYYY',
-            modelValue: 'DD/MM/YYYY',
-          }"
-        >
-          <template v-slot="{ togglePopover, inputValue, inputEvents }">
-            <div
-              class="flex items-center justify-between inputBox login_input_border bg-white mt-[10px] cursor-pointer"
-              @click="togglePopover()"
-            >
-              <input
-                :value="inputValue"
-                placeholder="DD/MM/YYYY"
-                v-on="inputEvents"
-                id="dob_forgot"
-                @keypress="keypressDatePicker($event)"
-                maxlength="10"
-                class="w-full outline-none cursor-pointer date-input"
-                autocomplete="off"
-                @input="resetError()"
-              />
-              <button
-                type="button"
-                class="flex justify-center items-center bg-accent-100 hover:bg-accent-200 text-accent-700"
-              >
-                <icons :name="'datePicker'" />
-              </button>
-            </div>
-          </template>
-        </VDatePicker>
 
-        
-      </div> -->
       <div class="pt-[10px] flex items-end">
         <button
           :disabled="!isValidInput || loader"
@@ -101,7 +60,6 @@
         </button>
       </div>
     </div>
-    <!-- <backToLogin /> -->
   </form>
 </template>
 
@@ -122,14 +80,11 @@ import {
   isValidClientID,
 } from "../../composables/validations";
 import { useLogin } from "../../composables/useLogin";
-// import { debounce } from "lodash";
 const { resetError } = useLogin();
 const user = ref<HTMLInputElement | null>(null);
 const userId = ref("");
 const panNumber = ref("");
 const errorMessage = computed(() => store.state.auth.errorMessage);
-// const invalidPan = ref(false);
-// const panErrorMessage = ref("Invalid PAN Number");
 
 const isValidInput = computed(() => {
   return (
@@ -145,29 +100,20 @@ const validateDetails = async () => {
     let json = {
       userId: userId.value,
       pan: panNumber.value,
-      // dob: formatDate(dob.value),
       osName: osType.value,
       deviceId: store.state.auth.deviceId,
       appName: store.state.auth.appName,
     };
     await store.dispatch("auth/forgotPassword", json).finally(() => {
       userId.value = panNumber.value = "";
-      // dob.value = "";
     });
   } else if (!isValidPAN(panNumber.value)) {
     store.commit("auth/setErrorMessage", "Invalid PAN");
   } else if (!isValidEmail(userId.value) || !isValidClientID(userId.value)) {
-    store.commit("auth/setErrorMessage", "Invalid Email / Client ID");
+    store.commit("auth/setErrorMessage", "Invalid Email / Dealer ID");
   }
 };
 
-// const date = new Date();
-// const maxDate = ref(date.toISOString().slice(0, 10));
-// const popover = ref({
-//   visibility: "click",
-//   placement: "right",
-// });
-// const dob = ref("");
 const errorMsg = defineAsyncComponent(() => import("./errorMsg.vue"));
 const handleInput = (value: any) => {
   value == "userId"
